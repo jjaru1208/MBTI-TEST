@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>부사관 성향 검사 — 부산디지털고</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0e0f14;
+  --surface: #16181f;
+  --surface2: #1e2028;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --accent: #7c6ef5;
+  --accent2: #a593ff;
+  --accent-dim: rgba(124,110,245,0.15);
+  --text: #f0f0f5;
+  --text2: #9194a1;
+  --text3: #5c5f6e;
+  --success: #4ade80;
+  --warn: #fb923c;
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Noto Sans KR', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* ── LAYOUT ── */
+.app { max-width: 600px; margin: 0 auto; padding: 0 20px 80px; }
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ── TOP BAR ── */
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.topbar-title { font-size: 13px; color: var(--text2); font-family: 'DM Mono', monospace; letter-spacing: .04em; }
+.topbar-right { display: flex; gap: 8px; align-items: center; }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 10px 20px; border-radius: var(--radius-sm);
+  font-size: 14px; font-weight: 500; cursor: pointer;
+  border: 1px solid var(--border2);
+  background: transparent; color: var(--text);
+  transition: all .18s; font-family: inherit;
+}
+.btn:hover { background: var(--surface2); border-color: rgba(255,255,255,0.22); }
+.btn:active { transform: scale(0.97); }
+.btn-primary {
+  background: var(--accent); border-color: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover { background: #6b5ee0; border-color: #6b5ee0; }
+.btn-sm { padding: 7px 14px; font-size: 13px; }
+.btn-ghost { border-color: transparent; color: var(--text2); }
+.btn-ghost:hover { color: var(--text); background: var(--surface2); border-color: var(--border); }
+
+/* ── PROGRESS ── */
+.progress-wrap { padding: 14px 20px 0; }
+.progress-track { height: 3px; background: var(--surface2); border-radius: 2px; }
+.progress-fill { height: 3px; background: var(--accent); border-radius: 2px; transition: width .4s cubic-bezier(.4,0,.2,1); }
+.progress-info { display: flex; justify-content: space-between; align-items: center; padding: 8px 20px; }
+.progress-label { font-size: 12px; color: var(--text3); font-family: 'DM Mono', monospace; }
+.dim-tag { font-size: 11px; color: var(--accent2); background: var(--accent-dim); padding: 3px 9px; border-radius: 20px; }
+
+/* ── INTRO ── */
+.intro-wrap { padding: 48px 0 0; }
+.school-badge {
+  display: inline-block;
+  font-size: 11px; color: var(--text3);
+  font-family: 'DM Mono', monospace; letter-spacing: .06em;
+  border: 1px solid var(--border2); border-radius: 20px;
+  padding: 4px 12px; margin-bottom: 28px;
+  text-transform: uppercase;
+}
+.intro-wrap h1 { font-size: 30px; font-weight: 700; line-height: 1.3; margin-bottom: 12px; }
+.intro-wrap h1 span { color: var(--accent2); }
+.intro-desc { font-size: 14px; color: var(--text2); line-height: 1.8; margin-bottom: 28px; }
+.meta-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
+.meta-pill {
+  font-size: 12px; color: var(--text2);
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 20px; padding: 5px 13px;
+  font-family: 'DM Mono', monospace;
+}
+.tip-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px 20px; margin-bottom: 28px;
+}
+.tip-card-label { font-size: 11px; color: var(--accent2); font-weight: 500; letter-spacing: .05em; margin-bottom: 8px; }
+.tip-card p { font-size: 13px; color: var(--text2); line-height: 1.8; }
+
+/* ── TAB NAV ── */
+.tab-nav { display: flex; gap: 2px; border-bottom: 1px solid var(--border); margin-bottom: 0; }
+.tab-btn {
+  padding: 10px 16px; font-size: 13px; cursor: pointer;
+  border: none; background: transparent; color: var(--text3);
+  font-family: inherit; border-bottom: 2px solid transparent;
+  margin-bottom: -1px; transition: all .15s;
+}
+.tab-btn.active { color: var(--accent2); border-bottom-color: var(--accent); }
+.tab-btn:hover:not(.active) { color: var(--text2); }
+.tab-pane { display: none; padding-top: 20px; }
+.tab-pane.active { display: block; }
+
+/* ── QUESTION ── */
+.q-wrap { padding: 28px 0; }
+.q-text { font-size: 18px; font-weight: 500; line-height: 1.5; margin-bottom: 24px; }
+.choice-group { display: flex; flex-direction: column; gap: 10px; }
+.choice-label-row { font-size: 11px; color: var(--text3); letter-spacing: .06em; font-family: 'DM Mono', monospace; margin-bottom: 2px; }
+.choice-btn {
+  width: 100%; text-align: left;
+  padding: 16px 18px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px; line-height: 1.55;
+  cursor: pointer; transition: all .18s;
+  font-family: inherit;
+}
+.choice-btn:hover { border-color: var(--accent); background: var(--accent-dim); }
+.choice-btn.selected { border-color: var(--accent); background: var(--accent-dim); color: var(--accent2); }
+.q-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 24px; }
+
+/* ── RESULT ── */
+.result-wrap { padding: 32px 0; }
+.result-type-badge {
+  display: inline-block;
+  font-size: 36px; font-weight: 700; letter-spacing: .08em;
+  font-family: 'DM Mono', monospace;
+  color: var(--accent2);
+  background: var(--accent-dim);
+  border: 1px solid rgba(124,110,245,0.3);
+  border-radius: var(--radius); padding: 12px 24px;
+  margin-bottom: 16px;
+}
+.result-typename { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+.result-desc { font-size: 14px; color: var(--text2); line-height: 1.8; margin-bottom: 24px; }
+.section-label {
+  font-size: 11px; color: var(--text3); font-weight: 500;
+  letter-spacing: .08em; font-family: 'DM Mono', monospace;
+  text-transform: uppercase; margin-bottom: 10px;
+}
+.kw-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+.kw-chip {
+  padding: 7px 14px; border-radius: 20px;
+  background: var(--accent-dim); border: 1px solid rgba(124,110,245,0.3);
+  color: var(--accent2); font-size: 13px; font-weight: 500;
+}
+.dim-bars { margin-bottom: 24px; }
+.dim-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 13px; }
+.dim-l { width: 24px; text-align: right; color: var(--text2); font-family: 'DM Mono', monospace; font-size: 12px; }
+.dim-r { width: 24px; color: var(--text2); font-family: 'DM Mono', monospace; font-size: 12px; }
+.bar-track { flex: 1; height: 6px; background: var(--surface2); border-radius: 3px; }
+.bar-fill { height: 6px; border-radius: 3px; background: var(--accent); transition: width .9s cubic-bezier(.4,0,.2,1); }
+.dim-pct { width: 34px; font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; text-align: right; }
+.tip-block {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px 18px; margin-bottom: 12px;
+}
+.tip-block p { font-size: 13px; color: var(--text2); line-height: 1.8; }
+.tip-block strong { color: var(--text); font-weight: 500; }
+.action-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+
+/* ── SHARE ── */
+.share-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px;
+  margin-top: 16px;
+}
+.share-card h3 { font-size: 15px; font-weight: 500; margin-bottom: 12px; }
+.share-link-row { display: flex; gap: 8px; margin-bottom: 12px; }
+.share-link-input {
+  flex: 1; background: var(--surface2); border: 1px solid var(--border2);
+  color: var(--text2); font-family: 'DM Mono', monospace; font-size: 12px;
+  border-radius: var(--radius-sm); padding: 8px 12px;
+  outline: none;
+}
+.copy-toast {
+  display: none; font-size: 12px; color: var(--success);
+  font-family: 'DM Mono', monospace; margin-top: 4px;
+}
+
+/* ── STATS ── */
+.stats-wrap { padding: 20px 0; }
+.stats-header { margin-bottom: 20px; }
+.stats-header h2 { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+.stats-header p { font-size: 13px; color: var(--text2); }
+.stats-count { font-size: 32px; font-weight: 700; color: var(--accent2); font-family: 'DM Mono', monospace; }
+.class-selector { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.class-btn {
+  padding: 6px 14px; border-radius: 20px;
+  border: 1px solid var(--border); background: transparent;
+  color: var(--text2); font-size: 13px; cursor: pointer;
+  font-family: inherit; transition: all .15s;
+}
+.class-btn.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent2); }
+.class-btn:hover:not(.active) { border-color: var(--border2); color: var(--text); }
+.type-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin-bottom: 20px; }
+.type-cell {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 12px 8px; text-align: center;
+  cursor: pointer; transition: all .18s;
+}
+.type-cell:hover { border-color: var(--border2); }
+.type-cell.has-data { border-color: rgba(124,110,245,0.3); }
+.type-cell-code { font-size: 14px; font-weight: 700; color: var(--accent2); font-family: 'DM Mono', monospace; margin-bottom: 3px; }
+.type-cell-name { font-size: 10px; color: var(--text3); line-height: 1.3; }
+.type-cell-count { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+.type-bar { height: 3px; background: var(--surface2); border-radius: 2px; margin-top: 6px; }
+.type-bar-fill { height: 3px; background: var(--accent); border-radius: 2px; transition: width .6s; }
+.class-input-row { display: flex; gap: 8px; margin-bottom: 16px; align-items: center; }
+.class-input {
+  flex: 1; background: var(--surface); border: 1px solid var(--border2);
+  color: var(--text); font-family: 'Noto Sans KR', sans-serif;
+  font-size: 14px; border-radius: var(--radius-sm);
+  padding: 10px 14px; outline: none;
+  transition: border-color .15s;
+}
+.class-input:focus { border-color: var(--accent); }
+.no-data {
+  text-align: center; padding: 40px 20px;
+  color: var(--text3); font-size: 14px;
+}
+.no-data span { display: block; font-size: 28px; margin-bottom: 10px; opacity: .4; }
+.dim-stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+.dim-stat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 14px;
+}
+.dim-stat-title { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; margin-bottom: 10px; }
+.dim-stat-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 13px; }
+.dim-stat-key { width: 16px; font-family: 'DM Mono', monospace; color: var(--text2); font-size: 12px; }
+.dim-stat-bar { flex: 1; height: 5px; background: var(--surface2); border-radius: 3px; }
+.dim-stat-fill { height: 5px; border-radius: 3px; background: var(--accent); }
+.dim-stat-val { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; width: 28px; text-align: right; }
+
+/* ── PRINT ── */
+.print-wrap { padding: 24px 0; }
+.print-card {
+  border: 1px solid var(--border2); border-radius: var(--radius);
+  padding: 24px;
+}
+.print-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+.print-school { font-size: 11px; color: var(--text3); margin-bottom: 4px; font-family: 'DM Mono', monospace; }
+.print-typename { font-size: 20px; font-weight: 600; }
+.print-meta { font-size: 12px; color: var(--text2); text-align: right; line-height: 2; }
+.print-section { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+.print-desc { font-size: 13px; color: var(--text2); line-height: 1.8; margin-bottom: 14px; }
+.print-kw { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.print-kw-chip { padding: 5px 12px; border-radius: 20px; background: var(--accent-dim); border: 1px solid rgba(124,110,245,0.3); color: var(--accent2); font-size: 12px; }
+.print-tip { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; font-size: 13px; color: var(--text2); line-height: 1.8; margin-bottom: 14px; }
+.print-memo { border: 1px solid var(--border); border-radius: var(--radius-sm); min-height: 80px; padding: 10px; font-size: 13px; color: var(--text3); }
+
+/* ── NOTIFICATION ── */
+.notif {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: 30px; padding: 10px 20px;
+  font-size: 13px; color: var(--text);
+  transition: transform .3s cubic-bezier(.4,0,.2,1);
+  z-index: 100; white-space: nowrap;
+}
+.notif.show { transform: translateX(-50%) translateY(0); }
+
+/* ── DIVIDER ── */
+.divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+@media print {
+  body { background: #fff; color: #000; }
+  .topbar, .progress-wrap, .progress-info, .q-nav, .action-row, .tab-nav, .notif { display: none !important; }
+  .print-card { border-color: #ccc; color: #000; }
+  .print-desc, .print-tip, .print-section { color: #444; }
+  .print-kw-chip { background: #f0eeff; color: #4a3d9e; border-color: #c0b5f5; }
+  .print-memo { border-color: #ccc; }
+}
+@media (max-width: 420px) {
+  .type-grid { grid-template-columns: repeat(3,1fr); }
+  .dim-stat-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar" id="topbar">
+  <span class="topbar-title">BUSAN DIGITAL H.S. · 부사관학과</span>
+  <div class="topbar-right">
+    <button class="btn btn-sm btn-ghost" onclick="goStats()">반별 통계</button>
+  </div>
+</div>
+
+<!-- PROGRESS (shown during test) -->
+<div class="progress-wrap" id="progress-wrap" style="display:none">
+  <div class="progress-track"><div class="progress-fill" id="prog"></div></div>
+</div>
+<div class="progress-info" id="progress-info" style="display:none">
+  <span class="progress-label" id="prog-label">0 / 40</span>
+  <span class="dim-tag" id="dim-tag">에너지 방향</span>
+</div>
+
+<div class="app">
+
+<!-- ── INTRO ── -->
+<div class="screen active" id="screen-intro">
+  <div class="intro-wrap">
+    <div class="school-badge">Busan Digital High School · 부사관학과 3학년</div>
+    <h1>나는 어떤<br><span>부사관 유형</span>일까?</h1>
+    <p class="intro-desc">40문항으로 나의 성향을 파악하고<br>자기소개서에 쓸 강점 키워드를 찾아보세요.</p>
+    <div class="meta-pills">
+      <span class="meta-pill">40문항</span>
+      <span class="meta-pill">약 15분</span>
+      <span class="meta-pill">A / B 선택형</span>
+      <span class="meta-pill">16가지 유형</span>
+    </div>
+    <div class="tip-card">
+      <div class="tip-card-label">검사 방법</div>
+      <p>각 문항에서 A, B 중 평소 나의 모습에 더 가까운 것을 고르세요. 정답은 없으며 너무 오래 고민하지 말고 첫 번째로 떠오르는 답을 선택하세요.</p>
+    </div>
+    <div style="margin-bottom:16px">
+      <label style="font-size:13px;color:var(--text2);display:block;margin-bottom:6px">반 선택 (통계 집계용)</label>
+      <div class="class-selector" id="intro-class-selector">
+        <button class="class-btn active" data-class="미선택" onclick="selectClass(this)">선택 안 함</button>
+        <button class="class-btn" data-class="1반" onclick="selectClass(this)">1반</button>
+        <button class="class-btn" data-class="2반" onclick="selectClass(this)">2반</button>
+        <button class="class-btn" data-class="3반" onclick="selectClass(this)">3반</button>
+        <button class="class-btn" data-class="4반" onclick="selectClass(this)">4반</button>
+      </div>
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:14px" onclick="startTest()">검사 시작하기 →</button>
+  </div>
+</div>
+
+<!-- ── TEST ── -->
+<div class="screen" id="screen-test">
+  <div class="q-wrap">
+    <div class="q-text" id="q-text"></div>
+    <div class="choice-group" id="choices"></div>
+    <div class="q-nav">
+      <button class="btn btn-ghost" id="btn-prev" onclick="prev()">← 이전</button>
+      <span style="font-size:12px;color:var(--text3);font-family:'DM Mono',monospace" id="q-counter"></span>
+      <button class="btn btn-primary" id="btn-next" onclick="next()" disabled>다음 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── RESULT ── -->
+<div class="screen" id="screen-result">
+  <div class="result-wrap">
+    <div class="tab-nav">
+      <button class="tab-btn active" onclick="switchTab('tab-result',this)">결과</button>
+      <button class="tab-btn" onclick="switchTab('tab-print',this)">인쇄용</button>
+      <button class="tab-btn" onclick="switchTab('tab-share',this)">공유</button>
+    </div>
+
+    <!-- RESULT TAB -->
+    <div class="tab-pane active" id="tab-result">
+      <div class="result-type-badge" id="res-type">----</div>
+      <div class="result-typename" id="res-typename"></div>
+      <div class="result-desc" id="res-desc"></div>
+      <div class="section-label">강점 키워드</div>
+      <div class="kw-row" id="kw-row"></div>
+      <div class="section-label">성향 분포</div>
+      <div class="dim-bars" id="dim-bars"></div>
+      <div class="section-label">자기소개서 활용 팁</div>
+      <div class="tip-block" id="tip-block"></div>
+      <div class="section-label">추천 자소서 항목</div>
+      <div class="tip-block" id="tip-items"></div>
+      <div class="action-row">
+        <button class="btn btn-primary" onclick="switchTab('tab-share', document.querySelector('.tab-btn:nth-child(3)'))">결과 공유하기</button>
+        <button class="btn" onclick="switchTab('tab-print', document.querySelector('.tab-btn:nth-child(2)'))">인쇄용 보기</button>
+        <button class="btn btn-ghost" onclick="restart()">다시 검사하기</button>
+      </div>
+    </div>
+
+    <!-- PRINT TAB -->
+    <div class="tab-pane" id="tab-print">
+      <div class="print-wrap">
+        <div class="print-card" id="print-card">
+          <div class="print-header">
+            <div>
+              <div class="print-school">부산디지털고등학교 부사관학과 · 성향 검사 결과</div>
+              <div class="print-typename" id="pr-typename"></div>
+            </div>
+            <div class="print-meta">이름: ___________<br>반: _______</div>
+          </div>
+          <div class="print-section">성향 설명</div>
+          <div class="print-desc" id="pr-desc"></div>
+          <div class="print-section">강점 키워드</div>
+          <div class="print-kw" id="pr-kw"></div>
+          <div class="print-section">성향 분포</div>
+          <div id="pr-bars" style="margin-bottom:14px"></div>
+          <div class="print-section">자기소개서 활용 팁</div>
+          <div class="print-tip" id="pr-tip"></div>
+          <div class="print-section">자기소개서 초안 메모</div>
+          <div class="print-memo">강점 키워드를 활용해 자기소개서 문장을 써보세요.</div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:16px">
+          <button class="btn btn-primary" onclick="window.print()">인쇄하기</button>
+          <button class="btn btn-ghost" onclick="switchTab('tab-result',document.querySelector('.tab-btn'))">결과로 돌아가기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SHARE TAB -->
+    <div class="tab-pane" id="tab-share">
+      <div style="padding-top:8px">
+        <div class="section-label" style="margin-bottom:14px">결과 공유</div>
+        <div class="share-card">
+          <h3>링크로 공유하기</h3>
+          <p style="font-size:13px;color:var(--text2);margin-bottom:12px;line-height:1.7">아래 링크를 복사해서 친구나 선생님과 공유하세요. 링크를 열면 내 결과를 바로 볼 수 있어요.</p>
+          <div class="share-link-row">
+            <input class="share-link-input" id="share-link" readonly value="">
+            <button class="btn btn-primary btn-sm" onclick="copyLink()">복사</button>
+          </div>
+          <div class="copy-toast" id="copy-toast">✓ 클립보드에 복사됐어요</div>
+        </div>
+        <div class="share-card" style="margin-top:12px">
+          <h3>결과 이미지 저장</h3>
+          <p style="font-size:13px;color:var(--text2);margin-bottom:12px;line-height:1.7">결과 카드를 이미지로 저장하거나 캡처해서 공유하세요.</p>
+          <div id="share-card-preview" style="border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;margin-bottom:12px">
+            <div style="font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:6px">BUSAN DIGITAL H.S. · 부사관학과</div>
+            <div style="font-size:22px;font-weight:700;color:var(--accent2);font-family:'DM Mono',monospace;margin-bottom:4px" id="share-type"></div>
+            <div style="font-size:15px;font-weight:600;margin-bottom:8px" id="share-typename"></div>
+            <div id="share-kw" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+          </div>
+          <button class="btn" onclick="captureCard()">화면 캡처 안내 보기</button>
+        </div>
+        <div class="tip-card" style="margin-top:12px">
+          <div class="tip-card-label">캡처 방법</div>
+          <p>Android: 전원 + 볼륨 하 동시 누르기<br>iPhone: 전원 + 볼륨 상 동시 누르기<br>PC: PrintScreen 키 또는 Snipping Tool 사용</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── STATS ── -->
+<div class="screen" id="screen-stats">
+  <div class="stats-wrap">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+      <div>
+        <h2 style="font-size:20px;font-weight:600;margin-bottom:4px">반별 결과 통계</h2>
+        <p style="font-size:13px;color:var(--text2)">검사를 완료한 학생들의 결과를 확인하세요</p>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="goBack()">← 돌아가기</button>
+    </div>
+
+    <div style="margin-bottom:16px">
+      <div class="section-label">반 선택</div>
+      <div class="class-selector" id="stats-class-tabs">
+        <button class="class-btn active" data-class="전체" onclick="filterStats(this)">전체</button>
+        <button class="class-btn" data-class="1반" onclick="filterStats(this)">1반</button>
+        <button class="class-btn" data-class="2반" onclick="filterStats(this)">2반</button>
+        <button class="class-btn" data-class="3반" onclick="filterStats(this)">3반</button>
+        <button class="class-btn" data-class="4반" onclick="filterStats(this)">4반</button>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;margin-bottom:20px">
+      <div style="flex:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;text-align:center">
+        <div style="font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:4px">총 참여자</div>
+        <div class="stats-count" id="stat-total">0</div>
+      </div>
+      <div style="flex:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;text-align:center">
+        <div style="font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:4px">최다 유형</div>
+        <div class="stats-count" id="stat-top">—</div>
+      </div>
+    </div>
+
+    <div class="section-label">유형별 분포</div>
+    <div class="type-grid" id="type-grid"></div>
+
+    <div class="section-label">성향 축별 비율</div>
+    <div class="dim-stat-grid" id="dim-stat-grid"></div>
+
+    <div class="divider"></div>
+    <div style="text-align:center">
+      <button class="btn btn-ghost btn-sm" onclick="clearStats()" style="color:var(--text3)">통계 초기화</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<div class="notif" id="notif"></div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+const Qs = [
+  {dim:'EI',text:'부대 내 단체 활동에서 나는…',a:'여러 동료와 적극적으로 이야기하며 에너지를 얻는다',b:'내 역할에 집중하며 혼자 정리하는 시간이 필요하다'},
+  {dim:'EI',text:'처음 만나는 부대원과 함께할 때 나는…',a:'먼저 말을 걸고 분위기를 부드럽게 만든다',b:'상대를 먼저 파악한 후 천천히 다가간다'},
+  {dim:'EI',text:'훈련 후 쉬는 시간에 나는…',a:'동료들과 어울리며 활력을 되찾는다',b:'혼자 조용히 쉬며 재충전한다'},
+  {dim:'EI',text:'팀 회의에서 의견을 낼 때 나는…',a:'즉흥적으로 떠오르는 생각을 바로 말한다',b:'충분히 생각한 후 핵심만 간결하게 말한다'},
+  {dim:'EI',text:'힘든 일이 생겼을 때 나는…',a:'동료에게 털어놓으며 함께 해결책을 찾는다',b:'혼자 생각을 정리한 뒤 결론이 나면 공유한다'},
+  {dim:'EI',text:'부대 행사나 단체 활동 준비를 할 때 나는…',a:'사람들과 함께 아이디어를 내며 준비하는 게 좋다',b:'혼자 정리해서 완성된 안을 가져오는 게 편하다'},
+  {dim:'EI',text:'새로운 임무가 주어졌을 때 나는…',a:'팀원들과 바로 의논하며 방향을 잡는다',b:'혼자 먼저 구조를 짠 뒤 팀과 공유한다'},
+  {dim:'EI',text:'부대 생활에서 나의 에너지원은…',a:'동료들과 함께 있는 시간이다',b:'혼자 생각하고 정리하는 시간이다'},
+  {dim:'EI',text:'여러 사람 앞에서 발표할 때 나는…',a:'청중의 반응을 보며 즉흥적으로 살을 붙인다',b:'미리 준비한 내용을 차분하게 전달한다'},
+  {dim:'EI',text:'동료의 고민을 들을 때 나는…',a:'바로 반응하며 함께 이야기를 풀어간다',b:'충분히 듣고 나서 신중하게 조언한다'},
+  {dim:'SN',text:'훈련 계획을 세울 때 나는…',a:'실제 경험과 매뉴얼을 기반으로 구체적으로 계획한다',b:'큰 목표와 방향을 먼저 잡고 세부 사항을 채운다'},
+  {dim:'SN',text:'보고서를 작성할 때 나는…',a:'사실과 수치를 정확하게 기록하는 것을 중시한다',b:'상황의 맥락과 의미를 담아 해석하는 것을 중시한다'},
+  {dim:'SN',text:'새로운 장비나 전술을 배울 때 나는…',a:'기본 절차와 작동법부터 차근차근 익힌다',b:'전체 원리와 응용 가능성을 먼저 파악한다'},
+  {dim:'SN',text:'문제가 생겼을 때 나는…',a:'과거에 비슷한 사례가 있었는지 먼저 찾는다',b:'새로운 방식으로 해결할 수 없을지 먼저 생각한다'},
+  {dim:'SN',text:'동료의 상황을 파악할 때 나는…',a:'눈에 보이는 행동과 말을 있는 그대로 파악한다',b:'말 뒤에 숨은 감정이나 의도를 먼저 읽으려 한다'},
+  {dim:'SN',text:'부사관으로서 10년 후를 생각할 때 나는…',a:'지금 내가 확실히 잘할 수 있는 역할에 집중한다',b:'아직 없는 새로운 가능성과 변화를 상상한다'},
+  {dim:'SN',text:'임무 수행 방식을 선택할 때 나는…',a:'검증된 방법을 그대로 따르는 것이 안전하다고 생각한다',b:'더 나은 방법이 있다면 새로운 시도를 해보고 싶다'},
+  {dim:'SN',text:'후임에게 업무를 가르칠 때 나는…',a:'구체적인 순서와 절차를 단계별로 설명한다',b:'큰 흐름과 왜 그렇게 하는지 이유를 먼저 설명한다'},
+  {dim:'SN',text:'작전 지도나 계획서를 볼 때 나는…',a:'세부 수치와 정확한 정보에 집중한다',b:'전체 흐름과 패턴을 먼저 파악한다'},
+  {dim:'SN',text:'부대 개선 아이디어를 낼 때 나는…',a:'현재 문제를 분석하고 실현 가능한 방안을 제안한다',b:'기존 방식을 완전히 바꾸는 새로운 아이디어를 낸다'},
+  {dim:'TF',text:'동료가 실수를 했을 때 나는…',a:'원인을 분석하고 재발 방지 방법을 논리적으로 제시한다',b:'먼저 동료의 심정을 공감하고 함께 해결책을 찾는다'},
+  {dim:'TF',text:'팀 내 갈등이 생겼을 때 나는…',a:'상황을 객관적으로 판단해 옳고 그름을 명확히 한다',b:'모두가 납득할 수 있도록 감정을 고려해 중재한다'},
+  {dim:'TF',text:'중요한 결정을 내릴 때 나는…',a:'논리적 근거와 효율성을 기준으로 판단한다',b:'팀원들의 감정과 분위기까지 고려해 판단한다'},
+  {dim:'TF',text:'후임에게 피드백을 줄 때 나는…',a:'잘잘못을 명확하게 짚어주는 것이 더 도움이 된다',b:'격려와 동기부여를 함께 주는 것이 더 중요하다'},
+  {dim:'TF',text:'팀 성과가 좋지 않을 때 나는…',a:'무엇이 문제인지 냉정하게 분석하는 것이 먼저다',b:'팀원의 사기를 먼저 올리고 함께 극복하는 것이 먼저다'},
+  {dim:'TF',text:'상관의 지시가 논리적으로 맞지 않다고 느낄 때 나는…',a:'근거를 정리해서 조심스럽게 의견을 제시한다',b:'팀 분위기를 고려해 일단 따르며 때를 기다린다'},
+  {dim:'TF',text:'훈련 결과를 평가할 때 나는…',a:'객관적인 기준과 수치를 바탕으로 평가한다',b:'노력과 과정도 함께 고려해서 평가한다'},
+  {dim:'TF',text:'동료가 힘들어 보일 때 나는…',a:'원인을 파악하고 실질적인 해결책을 먼저 제안한다',b:'먼저 옆에 있어주며 감정적으로 지지한다'},
+  {dim:'TF',text:'팀 목표를 달성하는 방식으로 나는…',a:'명확한 기준과 효율적인 방법을 추구한다',b:'모두가 함께 성장하는 과정을 중요시한다'},
+  {dim:'TF',text:'임무 수행 후 팀 리뷰를 할 때 나는…',a:'잘된 점과 부족한 점을 객관적으로 정리한다',b:'팀원 모두가 기여한 부분을 인정하며 마무리한다'},
+  {dim:'JP',text:'훈련 일정이 갑자기 바뀌었을 때 나는…',a:'빠르게 새로운 계획을 수립하고 재정비하려 한다',b:'유연하게 상황에 맞춰 즉흥적으로 대응한다'},
+  {dim:'JP',text:'임무 수행 전 나는…',a:'철저한 사전 준비와 체크리스트를 만들어 점검한다',b:'큰 틀만 잡고 상황에 따라 유동적으로 움직인다'},
+  {dim:'JP',text:'부대 생활에서 규칙과 절차에 대해 나는…',a:'정확히 지키는 것이 중요하다고 생각한다',b:'상황에 따라 융통성 있게 적용하는 것이 더 효과적이다'},
+  {dim:'JP',text:'장기 목표를 위해 나는…',a:'단계별 계획을 미리 세우고 차근차근 실행한다',b:'기회가 생길 때마다 적극적으로 잡으며 진행한다'},
+  {dim:'JP',text:'여러 임무가 동시에 주어졌을 때 나는…',a:'우선순위를 정하고 하나씩 체계적으로 처리한다',b:'상황에 따라 유연하게 여러 일을 동시에 처리한다'},
+  {dim:'JP',text:'하루 일과를 마칠 때 나는…',a:'오늘 할 일을 모두 완료했는지 확인하고 내일을 계획한다',b:'오늘 일을 마무리하고 내일은 내일의 상황에 맞게 움직인다'},
+  {dim:'JP',text:'예상치 못한 변수가 생겼을 때 나는…',a:'당황스럽지만 빠르게 계획을 수정해 대응한다',b:'오히려 새로운 상황에 맞게 더 잘 움직일 수 있다'},
+  {dim:'JP',text:'개인 준비물이나 장비를 챙길 때 나는…',a:'미리 리스트를 만들어 빠짐없이 점검한다',b:'필요한 것을 떠올리며 그때그때 챙긴다'},
+  {dim:'JP',text:'팀 프로젝트에서 나의 역할은…',a:'일정과 역할을 명확히 나누고 체계적으로 이끈다',b:'흐름에 따라 필요한 곳에서 유연하게 기여한다'},
+  {dim:'JP',text:'훈련이나 임무가 끝난 후 나는…',a:'결과를 정리하고 다음 임무를 미리 준비한다',b:'충분히 쉬고 다음 상황이 오면 그때 준비한다'},
+];
+
+const Types = {
+  ESTJ:{title:'체계적 리더형',desc:'명확한 기준과 강한 책임감으로 팀을 이끕니다. 규칙과 절차를 중시하며 목표 달성을 위해 팀원을 효율적으로 조직하는 유형입니다.',kw:['책임감','조직력','목표지향','원칙준수','추진력','체계성'],tip:'<strong>추천 문장 구조:</strong> "저는 ~한 상황에서 팀을 체계적으로 이끌어 [구체적 결과]를 달성했습니다." 원칙과 성과 중심으로 작성하세요.',items:'<strong>추천 항목:</strong> 지원동기 — 명확한 목표의식 강조 / 성격의 장단점 — 책임감·추진력 / 학교생활 — 팀 리더 경험'},
+  ESTP:{title:'즉각 대응형',desc:'빠른 판단력과 행동력으로 위기 상황에서 빛을 발합니다. 현장에서 실용적인 해결책을 즉각 찾아내며 변화에 강한 유형입니다.',kw:['순발력','현장대응','문제해결','적응력','실행력','유연성'],tip:'<strong>추천 문장 구조:</strong> "예상치 못한 상황에서 즉각적으로 판단하여 [결과]를 이끌어낸 경험이 있습니다."',items:'<strong>추천 항목:</strong> 지원동기 — 현장 중심 역할 강조 / 성격의 장단점 — 빠른 판단력 / 학교생활 — 위기 대처 사례'},
+  ESFJ:{title:'팀워크 중심형',desc:'따뜻한 리더십과 뛰어난 공감 능력으로 팀 분위기를 이끕니다. 동료와 후임의 신뢰를 받으며 팀 결속력을 높이는 유형입니다.',kw:['팀워크','공감능력','소통','배려','협동심','신뢰'],tip:'<strong>추천 문장 구조:</strong> "팀원 모두가 함께 성장할 수 있도록 [행동]을 통해 [결과]를 만들었습니다."',items:'<strong>추천 항목:</strong> 지원동기 — 팀 기여 의지 / 성격의 장단점 — 협동심·공감 / 학교생활 — 팀 조화 기여 경험'},
+  ESFP:{title:'현장 소통형',desc:'활발한 소통과 긍정적 에너지로 팀의 활력소가 됩니다. 상황 적응력이 뛰어나고 현장에서 빛을 발하는 유형입니다.',kw:['소통력','긍정에너지','유연성','현장감','적극성','활력'],tip:'<strong>추천 문장 구조:</strong> "저의 적극적인 소통으로 팀의 [문제]를 [방식]으로 해결했습니다."',items:'<strong>추천 항목:</strong> 지원동기 — 현장 소통 역할 / 성격의 장단점 — 적극성·유연성 / 학교생활 — 소통 리더 경험'},
+  ENTJ:{title:'전략적 지휘형',desc:'큰 그림을 보고 전략적으로 팀을 이끄는 리더십을 가졌습니다. 목표 달성에 대한 강한 의지와 결단력이 강점인 유형입니다.',kw:['리더십','전략적사고','결단력','추진력','목표달성','비전'],tip:'<strong>추천 문장 구조:</strong> "저는 [목표]를 달성하기 위해 전략을 수립하고 실행하여 [결과]를 이끌어냈습니다."',items:'<strong>추천 항목:</strong> 지원동기 — 장기 목표·비전 / 성격의 장단점 — 리더십·결단력 / 학교생활 — 팀 성과 주도 경험'},
+  ENTP:{title:'창의적 문제해결형',desc:'기존 방식에 얽매이지 않고 새로운 아이디어로 문제를 해결합니다. 변화를 즐기고 혁신적 접근을 추구하는 유형입니다.',kw:['창의성','혁신','문제해결','도전정신','아이디어','탐구력'],tip:'<strong>추천 문장 구조:</strong> "기존 방식의 한계를 발견하고 [새로운 방법]을 제안하여 [결과]를 이끌어냈습니다."',items:'<strong>추천 항목:</strong> 지원동기 — 변화·혁신 기여 / 성격의 장단점 — 창의성·도전정신 / 학교생활 — 새로운 시도'},
+  ENFJ:{title:'동기부여 리더형',desc:'탁월한 공감 능력과 설득력으로 팀원에게 동기를 부여합니다. 사람 중심의 따뜻한 리더십이 강점인 유형입니다.',kw:['동기부여','공감','설득력','리더십','사람중심','영향력'],tip:'<strong>추천 문장 구조:</strong> "팀원 개개인의 강점을 파악하고 [방식]으로 이끌어 [결과]를 달성했습니다."',items:'<strong>추천 항목:</strong> 지원동기 — 사람 중심 리더십 / 성격의 장단점 — 공감·설득력 / 학교생활 — 팀원 성장 기여'},
+  ENFP:{title:'열정적 변화형',desc:'열정과 창의성으로 새로운 가능성을 탐색합니다. 사람들에게 긍정적 영향을 주며 변화를 이끄는 유형입니다.',kw:['열정','창의력','변화주도','적극성','가능성탐색','영감'],tip:'<strong>추천 문장 구조:</strong> "저의 열정과 [강점]을 바탕으로 [상황]에서 [결과]를 만들어낸 경험이 있습니다."',items:'<strong>추천 항목:</strong> 지원동기 — 열정·변화 기여 / 성격의 장단점 — 열정·창의력 / 학교생활 — 변화 주도 경험'},
+  ISTJ:{title:'신뢰받는 전문가형',desc:'철저한 준비와 높은 책임감으로 맡은 임무를 완벽하게 수행합니다. 일관성과 신뢰성이 가장 큰 강점인 유형입니다.',kw:['성실성','책임감','정확성','신뢰성','원칙준수','꼼꼼함'],tip:'<strong>추천 문장 구조:</strong> "저는 [임무]를 맡아 [구체적 노력]으로 [결과]를 달성하며 팀의 신뢰를 얻었습니다."',items:'<strong>추천 항목:</strong> 지원동기 — 책임감·전문성 / 성격의 장단점 — 성실성·꼼꼼함 / 학교생활 — 꾸준한 노력 사례'},
+  ISTP:{title:'냉철한 실전형',desc:'논리적이고 냉철한 판단력으로 위기 상황을 해결합니다. 실용적이고 효율적인 방식을 선호하는 유형입니다.',kw:['분석력','냉철함','실전감각','효율성','기술숙련','독립성'],tip:'<strong>추천 문장 구조:</strong> "저는 [상황]을 냉정하게 분석하여 [방법]으로 문제를 해결한 경험이 있습니다."',items:'<strong>추천 항목:</strong> 지원동기 — 실전 역량 / 성격의 장단점 — 분석력·효율성 / 학교생활 — 문제 해결 경험'},
+  ISFJ:{title:'헌신적 지원형',desc:'묵묵히 팀을 지원하며 높은 충성심과 헌신으로 기여합니다. 세심함과 배려가 강점인 유형입니다.',kw:['헌신','세심함','배려','충성심','안정감','지원력'],tip:'<strong>추천 문장 구조:</strong> "팀원들이 [상황]에 처했을 때 제가 [행동]으로 지원하여 [결과]를 이끌어냈습니다."',items:'<strong>추천 항목:</strong> 지원동기 — 헌신·지원 역할 / 성격의 장단점 — 세심함·배려 / 학교생활 — 팀 지원 경험'},
+  ISFP:{title:'조화로운 지원형',desc:'팀 분위기를 부드럽게 만들고 실질적인 도움을 제공합니다. 현장 감각과 섬세함이 강점인 유형입니다.',kw:['조화','섬세함','실용성','현장감각','팀조화','유연성'],tip:'<strong>추천 문장 구조:</strong> "저는 [상황]에서 팀의 조화를 위해 [행동]을 실천하여 [결과]를 만들었습니다."',items:'<strong>추천 항목:</strong> 지원동기 — 팀 조화 기여 / 성격의 장단점 — 섬세함·유연성 / 학교생활 — 조화 기여 경험'},
+  INTJ:{title:'전략적 분석형',desc:'깊이 있는 분석과 장기적 전략 수립에 탁월합니다. 독립적으로 문제를 해결하며 혁신을 추구하는 유형입니다.',kw:['전략수립','분석력','독립심','목표지향','혁신','통찰'],tip:'<strong>추천 문장 구조:</strong> "저는 [문제]를 심층 분석하여 [전략]을 수립하고 실행한 결과 [성과]를 달성했습니다."',items:'<strong>추천 항목:</strong> 지원동기 — 전략적 기여 / 성격의 장단점 — 분석력·목표지향 / 학교생활 — 계획 수립·실행'},
+  INTP:{title:'논리적 탐구형',desc:'논리적 사고와 탐구심으로 문제의 본질을 파악합니다. 정확한 분석과 체계적 사고가 강점인 유형입니다.',kw:['논리력','분석력','탐구심','체계적사고','정확성','객관성'],tip:'<strong>추천 문장 구조:</strong> "저는 [문제]의 근본 원인을 분석하여 [해결책]을 제시하고 [결과]를 달성했습니다."',items:'<strong>추천 항목:</strong> 지원동기 — 논리적 기여 / 성격의 장단점 — 분석력·탐구심 / 학교생활 — 논리적 문제 해결'},
+  INFJ:{title:'통찰력 있는 멘토형',desc:'뛰어난 통찰력과 공감 능력으로 팀원을 이해하고 성장을 돕습니다. 장기적 비전을 가진 유형입니다.',kw:['통찰력','공감','비전','멘토십','깊이','진정성'],tip:'<strong>추천 문장 구조:</strong> "저는 [상황]에서 팀원들의 어려움을 이해하고 [방식]으로 함께 성장했습니다."',items:'<strong>추천 항목:</strong> 지원동기 — 비전·멘토 역할 / 성격의 장단점 — 통찰력·공감 / 학교생활 — 멘토링 경험'},
+  INFP:{title:'가치 중심형',desc:'강한 가치관과 헌신으로 의미 있는 임무에 몰입합니다. 진심 어린 태도와 창의성이 강점인 유형입니다.',kw:['가치관','헌신','진정성','창의성','의미추구','성찰'],tip:'<strong>추천 문장 구조:</strong> "저는 [가치관]을 바탕으로 [상황]에서 진심을 다해 [행동]하여 [결과]를 이루었습니다."',items:'<strong>추천 항목:</strong> 지원동기 — 가치관·헌신 / 성격의 장단점 — 진정성·창의성 / 학교생활 — 의미 있는 활동'},
+};
+
+const dimLabels = {EI:'에너지 방향',SN:'정보 수집',TF:'판단 기준',JP:'생활 방식'};
+const ALL_TYPES = Object.keys(Types);
+const STORAGE_KEY = 'bdsmbti_stats';
+
+// ─── STATE ──────────────────────────────────────────────────────────────────
+let answers = new Array(40).fill(null);
+let currentQ = 0;
+let selectedClass = '미선택';
+let currentResultType = '';
+let statsFilter = '전체';
+
+// ─── STATS STORAGE ──────────────────────────────────────────────────────────
+function loadStats() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+  catch(e) { return []; }
+}
+function saveResult(type, cls) {
+  const data = loadStats();
+  data.push({type, cls, ts: Date.now()});
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+function clearStats() {
+  if(!confirm('모든 통계를 초기화할까요?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  renderStats();
+  showNotif('통계가 초기화됐어요');
+}
+
+// ─── SCREENS ────────────────────────────────────────────────────────────────
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const isTest = id === 'screen-test';
+  document.getElementById('progress-wrap').style.display = isTest ? 'block' : 'none';
+  document.getElementById('progress-info').style.display = isTest ? 'flex' : 'none';
+}
+
+function goStats() { renderStats(); show('screen-stats'); }
+function goBack() {
+  if(currentResultType) show('screen-result');
+  else show('screen-intro');
+}
+
+// ─── CLASS SELECT ────────────────────────────────────────────────────────────
+function selectClass(btn) {
+  selectedClass = btn.dataset.class;
+  document.querySelectorAll('#intro-class-selector .class-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ─── TEST FLOW ───────────────────────────────────────────────────────────────
+function startTest() {
+  answers = new Array(40).fill(null);
+  currentQ = 0;
+  show('screen-test');
+  renderQ();
+}
+
+function renderQ() {
+  const q = Qs[currentQ];
+  document.getElementById('q-text').textContent = q.text;
+  document.getElementById('prog').style.width = `${(currentQ / Qs.length) * 100}%`;
+  document.getElementById('prog-label').textContent = `${currentQ + 1} / ${Qs.length}`;
+  document.getElementById('dim-tag').textContent = dimLabels[q.dim];
+  document.getElementById('q-counter').textContent = `${currentQ + 1} / ${Qs.length}`;
+  document.getElementById('choices').innerHTML = `
+    <div class="choice-label-row">A</div>
+    <button class="choice-btn ${answers[currentQ]==='a'?'selected':''}" onclick="select('a')">${q.a}</button>
+    <div class="choice-label-row" style="margin-top:8px">B</div>
+    <button class="choice-btn ${answers[currentQ]==='b'?'selected':''}" onclick="select('b')">${q.b}</button>
+  `;
+  document.getElementById('btn-next').disabled = answers[currentQ] === null;
+  document.getElementById('btn-prev').disabled = currentQ === 0;
+  document.getElementById('btn-next').textContent = currentQ === Qs.length - 1 ? '결과 보기 →' : '다음 →';
+}
+
+function select(v) {
+  answers[currentQ] = v;
+  document.querySelectorAll('.choice-btn').forEach((b,i) => {
+    b.classList.toggle('selected', i % 2 === (v==='a'?0:1));
+  });
+  document.getElementById('btn-next').disabled = false;
+}
+
+function next() {
+  if(answers[currentQ] === null) return;
+  if(currentQ < Qs.length - 1) { currentQ++; renderQ(); }
+  else showResultScreen();
+}
+
+function prev() { if(currentQ > 0) { currentQ--; renderQ(); } }
+
+// ─── CALC ────────────────────────────────────────────────────────────────────
+function calcType() {
+  const s = {E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0};
+  Qs.forEach((q,i) => {
+    const p = answers[i];
+    if(!p) return;
+    const [p1,p2] = q.dim.split('');
+    if(p==='a') s[p1]++; else s[p2]++;
+  });
+  return (s.E>=s.I?'E':'I')+(s.S>=s.N?'S':'N')+(s.T>=s.F?'T':'F')+(s.J>=s.P?'J':'P');
+}
+
+function getDimScores() {
+  const s = {E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0};
+  Qs.forEach((q,i) => {
+    const p = answers[i]; if(!p) return;
+    const [p1,p2] = q.dim.split('');
+    if(p==='a') s[p1]++; else s[p2]++;
+  });
+  return [{l:'E',r:'I'},{l:'S',r:'N'},{l:'T',r:'F'},{l:'J',r:'P'}].map(d => {
+    const t = s[d.l]+s[d.r];
+    const pct = t>0 ? Math.round(s[d.l]/t*100) : 50;
+    return {...d, lv:s[d.l], rv:s[d.r], pct};
+  });
+}
+
+// ─── RESULT ──────────────────────────────────────────────────────────────────
+function showResultScreen() {
+  const type = calcType();
+  currentResultType = type;
+  const info = Types[type] || Types['ISTJ'];
+
+  // Save to stats
+  if(selectedClass !== '미선택') saveResult(type, selectedClass);
+
+  // Result tab
+  document.getElementById('res-type').textContent = type;
+  document.getElementById('res-typename').textContent = info.title;
+  document.getElementById('res-desc').textContent = info.desc;
+  document.getElementById('kw-row').innerHTML = info.kw.map(k=>`<div class="kw-chip">${k}</div>`).join('');
+  const ds = getDimScores();
+  document.getElementById('dim-bars').innerHTML = ds.map(d => `
+    <div class="dim-row">
+      <span class="dim-l">${d.l}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${d.pct}%"></div></div>
+      <span class="dim-r">${d.r}</span>
+      <span class="dim-pct">${d.pct}%</span>
+    </div>`).join('');
+  document.getElementById('tip-block').innerHTML = `<p>${info.tip}</p>`;
+  document.getElementById('tip-items').innerHTML = `<p>${info.items}</p>`;
+
+  // Print tab
+  document.getElementById('pr-typename').textContent = `${type} · ${info.title}`;
+  document.getElementById('pr-desc').textContent = info.desc;
+  document.getElementById('pr-kw').innerHTML = info.kw.map(k=>`<span class="print-kw-chip">${k}</span>`).join('');
+  document.getElementById('pr-bars').innerHTML = ds.map(d => `
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:12px">
+      <span style="width:18px;text-align:right;color:var(--text2);font-family:'DM Mono',monospace">${d.l}</span>
+      <div style="flex:1;height:5px;border-radius:3px;background:var(--surface2)"><div style="width:${d.pct}%;height:5px;border-radius:3px;background:var(--accent)"></div></div>
+      <span style="width:18px;color:var(--text2);font-family:'DM Mono',monospace">${d.r}</span>
+      <span style="width:32px;font-size:11px;color:var(--text3);font-family:'DM Mono',monospace">${d.pct}%</span>
+    </div>`).join('');
+  document.getElementById('pr-tip').innerHTML = info.tip;
+
+  // Share tab
+  document.getElementById('share-type').textContent = type;
+  document.getElementById('share-typename').textContent = info.title;
+  document.getElementById('share-kw').innerHTML = info.kw.map(k=>`<span class="kw-chip" style="font-size:12px">${k}</span>`).join('');
+
+  // Generate shareable link (encodes result in URL hash)
+  const encoded = btoa(encodeURIComponent(JSON.stringify({type, cls:selectedClass})));
+  const url = `${location.origin}${location.pathname}#result=${encoded}`;
+  document.getElementById('share-link').value = url;
+
+  // Reset tabs
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', i===0));
+  document.querySelectorAll('.tab-pane').forEach((p,i) => p.classList.toggle('active', i===0));
+
+  show('screen-result');
+}
+
+function switchTab(paneId, btn) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(paneId).classList.add('active');
+  if(btn) btn.classList.add('active');
+}
+
+function copyLink() {
+  const input = document.getElementById('share-link');
+  navigator.clipboard.writeText(input.value).then(() => {
+    const toast = document.getElementById('copy-toast');
+    toast.style.display = 'block';
+    setTimeout(() => toast.style.display = 'none', 2500);
+  }).catch(() => {
+    input.select();
+    document.execCommand('copy');
+    showNotif('링크가 복사됐어요');
+  });
+}
+
+function captureCard() {
+  showNotif('위의 결과 카드를 캡처하세요');
+}
+
+function restart() {
+  answers = new Array(40).fill(null);
+  currentQ = 0;
+  currentResultType = '';
+  show('screen-intro');
+}
+
+// ─── STATS ───────────────────────────────────────────────────────────────────
+function filterStats(btn) {
+  statsFilter = btn.dataset.class;
+  document.querySelectorAll('#stats-class-tabs .class-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderStats();
+}
+
+function renderStats() {
+  const allData = loadStats();
+  const data = statsFilter === '전체' ? allData : allData.filter(d => d.cls === statsFilter);
+  const total = data.length;
+  document.getElementById('stat-total').textContent = total;
+
+  // Top type
+  const counts = {};
+  ALL_TYPES.forEach(t => counts[t] = 0);
+  data.forEach(d => { if(counts[d.type]!==undefined) counts[d.type]++; });
+  const topType = total > 0 ? Object.entries(counts).sort((a,b)=>b[1]-a[1])[0][0] : '—';
+  document.getElementById('stat-top').textContent = topType;
+
+  // Type grid
+  const maxCount = Math.max(...Object.values(counts), 1);
+  document.getElementById('type-grid').innerHTML = ALL_TYPES.map(t => `
+    <div class="type-cell ${counts[t]>0?'has-data':''}">
+      <div class="type-cell-count">${counts[t]}</div>
+      <div class="type-cell-code">${t}</div>
+      <div class="type-cell-name">${Types[t].title.replace('형','')}</div>
+      <div class="type-bar"><div class="type-bar-fill" style="width:${Math.round(counts[t]/maxCount*100)}%"></div></div>
+    </div>`).join('');
+
+  // Dim stats
+  const dimData = {E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0};
+  data.forEach(d => {
+    if(d.type) { d.type.split('').forEach((c,i) => { const keys=['EI','SN','TF','JP']; if(dimData[c]!==undefined) dimData[c]++; }); }
+  });
+  const dims = [{l:'E',r:'I',label:'에너지 방향'},{l:'S',r:'N',label:'정보 수집'},{l:'T',r:'F',label:'판단 기준'},{l:'J',r:'P',label:'생활 방식'}];
+  document.getElementById('dim-stat-grid').innerHTML = dims.map(d => {
+    const t = dimData[d.l]+dimData[d.r] || 1;
+    const lp = Math.round(dimData[d.l]/t*100);
+    const rp = 100-lp;
+    return `<div class="dim-stat-card">
+      <div class="dim-stat-title">${d.label}</div>
+      <div class="dim-stat-row">
+        <span class="dim-stat-key">${d.l}</span>
+        <div class="dim-stat-bar"><div class="dim-stat-fill" style="width:${lp}%"></div></div>
+        <span class="dim-stat-val">${lp}%</span>
+      </div>
+      <div class="dim-stat-row">
+        <span class="dim-stat-key">${d.r}</span>
+        <div class="dim-stat-bar"><div class="dim-stat-fill" style="width:${rp}%"></div></div>
+        <span class="dim-stat-val">${rp}%</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  if(total === 0) {
+    document.getElementById('type-grid').innerHTML = '<div class="no-data" style="grid-column:1/-1"><span>📊</span>아직 검사 결과가 없어요.<br>학생들이 검사를 완료하면 통계가 나타납니다.</div>';
+  }
+}
+
+// ─── NOTIFICATION ────────────────────────────────────────────────────────────
+function showNotif(msg) {
+  const el = document.getElementById('notif');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+// ─── DEEP LINK ───────────────────────────────────────────────────────────────
+function checkHashResult() {
+  const hash = location.hash;
+  if(!hash.startsWith('#result=')) return;
+  try {
+    const encoded = hash.replace('#result=','');
+    const obj = JSON.parse(decodeURIComponent(atob(encoded)));
+    if(obj.type && Types[obj.type]) {
+      currentResultType = obj.type;
+      answers = new Array(40).fill('a'); // dummy
+      const info = Types[obj.type];
+      document.getElementById('res-type').textContent = obj.type;
+      document.getElementById('res-typename').textContent = info.title;
+      document.getElementById('res-desc').textContent = info.desc;
+      document.getElementById('kw-row').innerHTML = info.kw.map(k=>`<div class="kw-chip">${k}</div>`).join('');
+      document.getElementById('dim-bars').innerHTML = '<p style="color:var(--text3);font-size:13px">공유된 결과는 분포 데이터가 포함되지 않습니다.</p>';
+      document.getElementById('tip-block').innerHTML = `<p>${info.tip}</p>`;
+      document.getElementById('tip-items').innerHTML = `<p>${info.items}</p>`;
+      document.getElementById('pr-typename').textContent = `${obj.type} · ${info.title}`;
+      document.getElementById('pr-desc').textContent = info.desc;
+      document.getElementById('pr-kw').innerHTML = info.kw.map(k=>`<span class="print-kw-chip">${k}</span>`).join('');
+      document.getElementById('pr-tip').innerHTML = info.tip;
+      document.getElementById('share-type').textContent = obj.type;
+      document.getElementById('share-typename').textContent = info.title;
+      document.getElementById('share-kw').innerHTML = info.kw.map(k=>`<span class="kw-chip" style="font-size:12px">${k}</span>`).join('');
+      document.getElementById('share-link').value = location.href;
+      document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',i===0));
+      document.querySelectorAll('.tab-pane').forEach((p,i)=>p.classList.toggle('active',i===0));
+      show('screen-result');
+    }
+  } catch(e) {}
+}
+
+checkHashResult();
+</script>
+</body>
+</html>
